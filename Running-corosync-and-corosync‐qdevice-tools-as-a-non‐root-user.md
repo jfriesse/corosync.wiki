@@ -70,3 +70,9 @@ Failed to initialize the cmap API. Error CS_ERR_ACCESS
 uidgid.gid.189 (u8) = 1
 ```
 
+<!--- 
+# Corosync-qnetd
+Corosync-qnetd access level is purely based on file access rights for `corosync-qnetd.sock` file (by default `/var/run/corosync-qnetd/corosync-qnetd.sock`). So there are no issues with real gid as for `corosync`.
+
+At least Fedora/CentOS/RHEL is using `coroqnetd` uid and gid for running `corosync-qnetd` daemon. So to allow `testuser4` access `corosync-qnetd-tool` it's possible to add additional group `coroqnetd`
+--->
