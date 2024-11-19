@@ -22,6 +22,8 @@ uidgid {
 }
 ```
 
+Reload of configuration is needed to make changes applied (either start/restart corosync daemon or simply issue `corosync-cfgtool -R` on one of the nodes)
+
 2. Drop file into `/etc/corosync/uidgid.d` directory which has same syntax as `corosync.conf` but can contain only `uidgid` sections.
 ```
 #  cat /etc/corosync/uidgid.d/testuser.conf 
@@ -33,7 +35,11 @@ uidgid {
 
 allows access of `testuser2`.
 
+Reload of corosync configuration is needed.
+
 3. Allow user access dynamically. This is used by `pacemaker` which automatically adds group `haclient`. To allow `testuser` user access run `corosync-cmapctl -s "uidgid.uid.$(id -u testuser)" u8 1`, for `testuser` group run `corosync-cmapctl -s "uidgid.gid.$(id -g testuser)" u8 1`
+
+This change applies alive (so reload of configuration is not needed) and it is lost on Corosync restart.
 
 ### Checking
 `corosync-cmapctl` can be used to check what groups are added. Running `corosync-cmapctl | grep 'uidgid\.'` displays output similar to
