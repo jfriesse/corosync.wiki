@@ -2,8 +2,10 @@
 Corosync daemon needs to be executed as a root user service, but client applications (including `corosync-cmapctl`, `corosync-quorumtool`) can be executed by arbitrary user when properly configured.
 
 ### Configuration
-To allow access of specific user/group, one has to:
-1. Edit `corosync.conf` and add `uidgid` section which can contain `uid` and/or `gid`. There can be multiple uidgid sections. So following `corosync.conf` allows access for `testuser` user, `testgroup` group and `testuser2` and `testuser2` group
+To allow access of specific user/group, there exists multiple methods. Each of method can be used standalone or they can be combined.
+
+#### Edit `corosync.conf`
+This method requires to add `uidgid` section into `corosync.conf` file. `uidgid` section can contain `uid` and/or `gid`. There can be multiple uidgid sections. So following `corosync.conf` allows access for `testuser` user, `testgroup` group and `testuser2` and `testuser2` group
 
 ```
 ...
@@ -24,7 +26,8 @@ uidgid {
 
 Reload of configuration is needed to make changes applied (either start/restart corosync daemon or simply issue `corosync-cfgtool -R` on one of the nodes)
 
-2. Drop file into `/etc/corosync/uidgid.d` directory which has same syntax as `corosync.conf` but can contain only `uidgid` sections.
+#### Drop file into `/etc/corosync/uidgid.d` directory 
+This method requires to drop `*.conf` named file into `/etc/corosync/uidgid.d` directory. Such file has same syntax as `corosync.conf` but can contain only `uidgid` sections.
 ```
 #  cat /etc/corosync/uidgid.d/testuser.conf 
 uidgid {
@@ -37,7 +40,8 @@ allows access of `testuser2`.
 
 Reload of corosync configuration is needed.
 
-3. Allow user access dynamically. This is used by `pacemaker` which automatically adds group `haclient`. To allow `testuser` user access run `corosync-cmapctl -s "uidgid.uid.$(id -u testuser)" u8 1`, for `testuser` group run `corosync-cmapctl -s "uidgid.gid.$(id -g testuser)" u8 1`
+#### Change cmap keys
+This method allows changing of user/group access dynamically. This is used by `pacemaker` which automatically adds group `haclient`. To allow `testuser` user access run `corosync-cmapctl -s "uidgid.uid.$(id -u testuser)" u8 1`, for `testuser` group run `corosync-cmapctl -s "uidgid.gid.$(id -g testuser)" u8 1`
 
 This change applies alive (so reload of configuration is not needed) and it is lost on Corosync restart.
 
