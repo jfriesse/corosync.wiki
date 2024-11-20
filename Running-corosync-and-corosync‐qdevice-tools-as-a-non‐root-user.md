@@ -46,7 +46,7 @@ This method allows changing of user/group access dynamically. It is used by `pac
 This change applies alive (so reload of configuration is not needed) and it is lost on Corosync restart.
 
 ### Checking
-`corosync-cmapctl` can be used to check what groups are added. Running `corosync-cmapctl | grep 'uidgid\.'` displays output similar to
+`corosync-cmapctl` can be used to check what users/groups are allowed to access corosync. Running `corosync-cmapctl | grep 'uidgid\.'` displays output similar to
 ```
 uidgid.config.gid.1002 (u8) = 1
 uidgid.config.uid.1002 (u8) = 1
