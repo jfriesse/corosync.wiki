@@ -4,7 +4,7 @@ Corosync daemon needs to be executed as a root user service, but client applicat
 ### Configuration
 To allow access of specific user/group, there exists multiple methods. Each of method can be used standalone or they can be combined.
 
-#### Edit `corosync.conf`
+#### Method 1 - Edit `corosync.conf`
 This method requires to add `uidgid` section into `corosync.conf` file. `uidgid` section can contain `uid` and/or `gid`. There can be multiple uidgid sections. So following `corosync.conf` allows access for `testuser` user, `testgroup` group and `testuser2` and `testuser2` group
 
 ```
@@ -26,7 +26,7 @@ uidgid {
 
 Reload of configuration is needed to make changes applied (either start/restart corosync daemon or simply issue `corosync-cfgtool -R` on one of the nodes)
 
-#### Drop file into `/etc/corosync/uidgid.d` directory 
+#### Method 2 - Drop file into `/etc/corosync/uidgid.d` directory 
 This method requires to drop `*.conf` named file into `/etc/corosync/uidgid.d` directory. Such file has same syntax as `corosync.conf` but can contain only `uidgid` sections.
 ```
 #  cat /etc/corosync/uidgid.d/testuser.conf 
@@ -40,12 +40,12 @@ allows access of `testuser2`.
 
 Reload of corosync configuration is needed.
 
-#### Change cmap keys
+#### Method 3 - Change cmap keys
 This method allows changing of user/group access dynamically. It is used by `pacemaker` which automatically adds group `haclient`. To allow `testuser` user access run `corosync-cmapctl -s "uidgid.uid.$(id -u testuser)" u8 1`, for `testuser` group run `corosync-cmapctl -s "uidgid.gid.$(id -g testuser)" u8 1`
 
 This change applies alive (so reload of configuration is not needed) and it is lost on Corosync restart.
 
-### Checking
+### Checking what users/groups are allowed to access corosync
 `corosync-cmapctl` can be used to check what users/groups are allowed to access corosync. Running `corosync-cmapctl | grep 'uidgid\.'` displays output similar to
 ```
 uidgid.config.gid.1002 (u8) = 1
