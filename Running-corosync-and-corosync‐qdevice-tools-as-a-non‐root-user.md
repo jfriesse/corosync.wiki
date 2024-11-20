@@ -41,7 +41,7 @@ allows access of `testuser2`.
 Reload of corosync configuration is needed.
 
 #### Change cmap keys
-This method allows changing of user/group access dynamically. This is used by `pacemaker` which automatically adds group `haclient`. To allow `testuser` user access run `corosync-cmapctl -s "uidgid.uid.$(id -u testuser)" u8 1`, for `testuser` group run `corosync-cmapctl -s "uidgid.gid.$(id -g testuser)" u8 1`
+This method allows changing of user/group access dynamically. It is used by `pacemaker` which automatically adds group `haclient`. To allow `testuser` user access run `corosync-cmapctl -s "uidgid.uid.$(id -u testuser)" u8 1`, for `testuser` group run `corosync-cmapctl -s "uidgid.gid.$(id -g testuser)" u8 1`
 
 This change applies alive (so reload of configuration is not needed) and it is lost on Corosync restart.
 
