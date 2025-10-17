@@ -17,7 +17,7 @@ Connected clusters:		0
 To also allow access for different user, it is needed to change default umask used to create socket file. Edit `/etc/sysconfig/corosync-qnetd` and change `COROSYNC_QNETD_OPTIONS` to contain advanced option `local_socket_umask`
 
 ```
-[root@vmfed-n06 sysconfig]# cat /etc/sysconfig/corosync-qnetd 
+[root@vmfed-n06 sysconfig]# cat /etc/sysconfig/corosync-qnetd
 # Corosync Qdevice Network daemon init script configuration file
 
 # COROSYNC_QNETD_OPTIONS specifies options passed to corosync-qnetd command
@@ -58,3 +58,54 @@ Connected clusters:		0
 If coorsync-qnetd is not running as a `coroqnetd` more configuration changes is needed similarly as for `corosync-qdevice`.
 
 # Corosync-qdevice
+Corosync-qdevice access level is similarly as corosync-qnetd purely based on file access rights for `corosync-qdevice.sock` file (by default `/var/run/corosync-qdevice/corosync-qdevice.sock`), but because daemon is running as a root user, more configuration is needed.
+
+Similarly as with `corosync-qnetd`, it is required to use `local_socket_umask` option, but also change of socket file gid via `local_socket_gid` option is needed.
+
+In this example `haclient` group is used.
+
+First edit/create `/etc/sysconfig/corosync-device` file
+
+```
+[root@vmfed-n06 sysconfig]# cat /etc/sysconfig/corosync-qdevice 
+# Corosync Qdevice daemon init script configuration file
+
+# COROSYNC_QDEVICE_OPTIONS specifies options passed to corosync-qdevice command
+# (default is no options).
+# See "man corosync-qdevice" for detailed descriptions of the options.
+COROSYNC_QDEVICE_OPTIONS="-S local_socket_umask=007 -S local_socket_gid=haclient"
+```
+
+This makes socket file itself accessible by `haclient` group, but parent directory is still not accessible. To change it for systemd based distributions, edit `corosync-qdevice.service` and change `RuntimeDirectoryMode` to `0771` or drop-in functionality.
+
+```
+[root@vmfed-n06 ~]# echo -e "[Service]\nRuntimeDirectoryMode=0771\n" | systemctl edit --stdin corosync-qdevice.service
+Successfully installed edited file '/etc/systemd/system/corosync-qdevice.service.d/override.conf'.
+[root@vmfed-n06 ~]# cat '/etc/systemd/system/corosync-qdevice.service.d/override.conf'
+[Service]
+RuntimeDirectoryMode=0771
+```
+
+For non-systemd based distribution, it is required to change init script line where `/var/run/corosync-qdevice` directory is created - for example init script shipped in corosync-qdevice tarball (`init/corosync-qdevice`) required line to change is 131 (`chmod 0770 "/var/run/corosync-qdevice"`).
+
+Restart `corosync-qdevice` service and it should be possible to use any non-root user account belonging to `haclient` group (it doesn't matter if group is primary or additional).
+
+```
+[testuser3@vmfed-n06 ~]$ id
+uid=1003(testuser3) gid=189(haclient) groups=189(haclient) context=unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023
+[testuser3@vmfed-n06 ~]$ corosync-qdevice-tool -s
+Qdevice information
+-------------------
+Model:			Net
+...
+```
+
+```[testuser4@vmfed-n06 ~]$ id
+uid=1004(testuser4) gid=1004(testuser4) groups=1004(testuser4),189(haclient) context=unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023
+[testuser4@vmfed-n06 ~]$ corosync-qdevice-tool -s
+Qdevice information
+-------------------
+Model:			Net
+Node ID:		1
+...
+```
