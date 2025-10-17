@@ -14,7 +14,7 @@ Connected clients:		0
 Connected clusters:		0
 ```
 
-To also allow different user, it is needed to change default umask used to create socket file. Edit `/etc/sysconfig/corosync-qnetd` and change `COROSYNC_QNETD_OPTIONS` to contain advanced option `local_socket_umask`
+To also allow access for different user, it is needed to change default umask used to create socket file. Edit `/etc/sysconfig/corosync-qnetd` and change `COROSYNC_QNETD_OPTIONS` to contain advanced option `local_socket_umask`
 
 ```
 [root@vmfed-n06 sysconfig]# cat /etc/sysconfig/corosync-qnetd 
@@ -55,6 +55,6 @@ Connected clients:		0
 Connected clusters:		0
 ```
 
-If coorsync-qnetd is not running as a `coroqnetd` it becomes a bit more complicated and method similar to `corosync-qdevice` has to be used.
+If coorsync-qnetd is not running as a `coroqnetd` more configuration changes is needed similarly as for `corosync-qdevice`.
 
 # Corosync-qdevice
